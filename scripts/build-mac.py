@@ -59,6 +59,11 @@ def main():
             n.compress_type = zipfile.ZIP_DEFLATED
             dst.writestr(n, Path(fichier).read_bytes())
 
+        for licence in ('LICENSE', 'LICENSES.chromium.html'):
+            n = zipfile.ZipInfo(f'{APP}Contents/Resources/{licence}', time.localtime()[:6])
+            n.create_system, n.external_attr, n.compress_type = 3, (stat.S_IFREG | 0o644) << 16, zipfile.ZIP_DEFLATED
+            dst.writestr(n, src.read(licence))
+
         ajouter(R / 'assets/icone.icns', 'icone.icns')
         ajouter(R / 'vendor/mac/tectonic', 'tectonic', 0o755)
         for base, prefixe in ((R / 'dist/app', 'app'), (R / 'vendor/cache/bundles', 'cache-latex/bundles')):
