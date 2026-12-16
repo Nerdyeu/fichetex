@@ -1,0 +1,25 @@
+{
+  "name": "fichetex",
+  "productName": "FicheTeX",
+  "version": "1.0.0",
+  "description": "Cours, fiches et exercices : du Markdown au PDF LaTeX",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/convertisseur.test.js",
+    "dist:win": "node scripts/build-win.js",
+    "dist:mac": "python scripts/build-mac.py"
+  },
+  "dependencies": {
+    "codemirror": "^5.65.21",
+    "highlight.js": "^11.13.0",
+    "markdown-it": "^14.3.4",
+    "pdfjs-dist": "^4.10.38"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.4.4",
+    "electron": "^32.3.3",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "appId": "fr.fichetex.app",
+  "productName": "FicheTeX",
+  "electronVersion": "32.3.3",
+  "directories": { "output": "dist/installateur", "buildResources": "assets" },
+  "win": { "icon": "assets/icone.ico", "signAndEditExecutable": false },
+  "nsis": {
+    "artifactName": "FicheTeX-Installation-Windows.exe",
+    "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true, "createStartMenuShortcut": true,
+    "installerLanguages": ["fr_FR"], "language": "1036", "installerIcon": "assets/icone.ico", "uninstallerIcon": "assets/icone.ico"
+  }
+}

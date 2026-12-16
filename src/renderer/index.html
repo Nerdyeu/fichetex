@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; worker-src 'self'; connect-src 'self'">
+<title>FicheTeX</title>
+<link rel="stylesheet" href="../../node_modules/codemirror/lib/codemirror.css">
+<link rel="stylesheet" href="../../node_modules/codemirror/addon/dialog/dialog.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="barre" role="toolbar" aria-label="Outils">
+  <div class="groupe">
+    <button data-cmd="nouveau" title="Nouveau document">Nouveau</button>
+    <button data-cmd="ouvrir" title="Ouvrir un document">Ouvrir</button>
+    <button data-cmd="enregistrer" title="Enregistrer">Enregistrer</button>
+  </div>
+  <div class="groupe">
+    <button data-cmd="titre1" title="Grand titre" class="serre"><b>T1</b></button>
+    <button data-cmd="titre2" title="Sous-titre" class="serre"><b>T2</b></button>
+    <button data-cmd="gras" title="Gras" class="serre"><b>G</b></button>
+    <button data-cmd="italique" title="Italique" class="serre"><i>I</i></button>
+    <button data-cmd="motcle" title="Mot-clé en couleur" class="serre"><span class="puce-cle">M</span></button>
+    <button data-cmd="liste" title="Liste à puces" class="serre">•</button>
+    <button data-cmd="liste-num" title="Liste numérotée" class="serre">1.</button>
+  </div>
+  <div class="groupe">
+    <button data-menu="encadres">Encadré</button>
+    <button data-cmd="exercice" title="Exercice et sa solution">Exercice</button>
+    <button data-menu="formules">Formule</button>
+    <button data-cmd="image" title="Insérer une image (ou colle-la directement dans le texte)">Image</button>
+    <button data-cmd="tableau">Tableau</button>
+    <button data-menu="codes">Code</button>
+    <button data-menu="schemas">Schéma</button>
+    <button data-menu="courbes">Courbe</button>
+  </div>
+  <div class="groupe fin">
+    <button data-cmd="reglages" title="Titre, matière, couleur, colonnes…">Réglages</button>
+    <button data-cmd="exporter-pdf" class="principal" title="Exporter en PDF">Exporter en PDF</button>
+  </div>
+</header>
+
+<main id="zone">
+  <section id="gauche" aria-label="Texte"><textarea id="source"></textarea></section>
+  <div id="separateur" role="separator" aria-orientation="vertical" title="Glisse pour redimensionner, double-clic pour recentrer"></div>
+  <section id="droite" aria-label="Aperçu">
+    <div class="barre-apercu">
+      <div class="onglets" id="onglets" role="tablist" hidden>
+        <button role="tab" data-variante="enonce" aria-selected="true">Énoncé</button>
+        <button role="tab" data-variante="corrige" aria-selected="false">Corrigé</button>
+      </div>
+      <span id="etat" role="status"></span>
+      <div class="zoom">
+        <button data-cmd="zoom-moins" title="Réduire" aria-label="Réduire">−</button>
+        <button data-cmd="zoom-ajuste" id="niveau" title="Ajuster à la largeur">Ajusté</button>
+        <button data-cmd="zoom-plus" title="Agrandir" aria-label="Agrandir">+</button>
+      </div>
+    </div>
+    <div id="pages" tabindex="0"></div>
+    <div id="vide">
+      <p id="vide-texte">L'aperçu du PDF s'affichera ici.</p>
+    </div>
+    <div id="messages" aria-live="polite"></div>
+  </section>
+</main>
+
+<div id="menu" class="menu" role="menu" hidden></div>
+<div id="annonce" role="status" hidden></div>
+
+<dialog id="dlg-nouveau">
+  <form method="dialog">
+    <h2>Nouveau document</h2>
+    <div class="choix">
+      <button value="cours"><b>Cours</b><span>Sections numérotées, sommaire, définitions, exemples</span></button>
+      <button value="fiche"><b>Fiche de révision</b><span>Deux colonnes, l'essentiel sur une page</span></button>
+      <button value="exercices"><b>Feuille d'exercices</b><span>Énoncés et solutions, donne deux PDF</span></button>
+      <button value="demo"><b>Exemple complet</b><span>Montre tout ce que l'outil sait faire</span></button>
+    </div>
+    <div class="actions"><button value="">Annuler</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-reglages">
+  <form method="dialog">
+    <h2>Réglages du document</h2>
+    <div class="champs">
+      <label class="large">Titre <input name="titre" autocomplete="off"></label>
+      <label>Matière <input name="matiere" list="matieres" autocomplete="off"></label>
+      <label>Classe <input name="classe" autocomplete="off"></label>
+      <label>Auteur <input name="auteur" autocomplete="off"></label>
+      <label>Date <input name="date" autocomplete="off"></label>
+      <label>Type
+        <select name="type"><option value="cours">Cours</option><option value="fiche">Fiche</option><option value="exercices">Exercices</option></select>
+      </label>
+      <label>Colonnes <select name="colonnes"><option value="1">Une</option><option value="2">Deux</option></select></label>
+      <fieldset class="large"><legend>Couleur</legend><div id="couleurs"></div></fieldset>
+      <label class="case"><input type="checkbox" name="sommaire"> Afficher un sommaire</label>
+      <label class="case"><input type="checkbox" name="numerotation"> Numéroter les titres</label>
+    </div>
+    <datalist id="matieres"></datalist>
+    <div class="actions"><button value="" formnovalidate>Annuler</button><button value="ok" class="principal">Appliquer</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-tableau">
+  <form method="dialog">
+    <h2>Insérer un tableau</h2>
+    <div class="champs">
+      <label>Colonnes <input name="colonnes" type="number" min="1" max="10" value="3"></label>
+      <label>Lignes <input name="lignes" type="number" min="1" max="40" value="3"></label>
+    </div>
+    <div class="actions"><button value="" formnovalidate>Annuler</button><button value="ok" class="principal">Insérer</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-aide">
+  <form method="dialog">
+    <h2>Aide-mémoire</h2>
+    <div class="aide" id="aide"></div>
+    <div class="actions"><button value="" class="principal">Fermer</button></div>
+  </form>
+</dialog>
+
+<script src="../../node_modules/codemirror/lib/codemirror.js"></script>
+<script src="../../node_modules/codemirror/addon/mode/overlay.js"></script>
+<script src="../../node_modules/codemirror/addon/edit/continuelist.js"></script>
+<script src="../../node_modules/codemirror/addon/dialog/dialog.js"></script>
+<script src="../../node_modules/codemirror/addon/search/searchcursor.js"></script>
+<script src="../../node_modules/codemirror/addon/search/search.js"></script>
+<script src="../../node_modules/codemirror/addon/display/placeholder.js"></script>
+<script src="../../node_modules/codemirror/mode/xml/xml.js"></script>
+<script src="../../node_modules/codemirror/mode/markdown/markdown.js"></script>
+<script src="modeles.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
