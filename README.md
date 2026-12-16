@@ -4,6 +4,8 @@
 
 ## Installer
 
+Télécharge la dernière version dans les **[Releases](https://github.com/Nerdyeu/fichetex/releases/latest)**.
+
 - **Windows 10 / 11** : lance `FicheTeX-Installation-Windows.exe`. Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis « Exécuter quand même » : l'appli n'est pas signée.
 - **Mac Intel, macOS 10.15 ou plus récent** : décompresse `FicheTeX-Mac-Intel.zip` sur le Mac, glisse l'appli dans Applications, puis clic droit > Ouvrir la première fois. *Cette version n'a pas encore été essayée sur un vrai Mac.*
 
@@ -76,6 +78,8 @@ npm run dist:mac                   # puis la version Mac
 | `src/compilateur.js` | Lance Tectonic, traduit les erreurs, retrouve la ligne Markdown |
 | `src/main.js`, `preload.js`, `renderer/` | Fenêtre, fichiers, interface |
 | `src/renderer/modeles.js` | Modèles de documents, menus, aide-mémoire |
+
+Pour publier une version : change `version` dans `package.json`, mets à jour `docs/notes-version.md`, puis pousse une étiquette `v1.2.3`. GitHub construit, teste et publie les deux versions.
 
 Electron reste en version 32, la dernière compatible avec macOS 10.15.
 

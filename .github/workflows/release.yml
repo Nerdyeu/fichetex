@@ -1,0 +1,63 @@
+# Une étiquette « v1.2.3 » poussée sur GitHub construit, teste et publie les versions Windows et Mac Intel.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Vérifier que l'étiquette correspond à package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+
+      - name: Bibliothèques
+        run: npm ci
+
+      - name: Tectonic et Electron pour Mac (empreintes vérifiées)
+        run: |
+          T=https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0
+          E=https://github.com/electron/electron/releases/download/v32.3.3
+          mkdir -p vendor/win vendor/mac
+          curl -sSfL "$T/tectonic-0.17.0-x86_64-pc-windows-msvc.zip" -o win.zip
+          curl -sSfL "$T/tectonic-0.17.0-x86_64-apple-darwin.tar.gz" -o mac.tar.gz
+          curl -sSfL "$E/electron-v32.3.3-darwin-x64.zip" -o vendor/electron-v32.3.3-darwin-x64.zip
+          sha256sum -c - <<'FIN'
+          f61ce51f0b0ade1015b7de7ef368541c5424e9756ecbd0d7af97d6d48030845f  win.zip
+          7c90ef5b6ddb1eb1937e4337add5237b79338e4b9676459fa91187d24d6cdf80  mac.tar.gz
+          0499216feffc2ba56438d8c4ac89cf40117baee6335099f5b12457d339f465a6  vendor/electron-v32.3.3-darwin-x64.zip
+          FIN
+          python -m zipfile -e win.zip vendor/win
+          tar xzf mac.tar.gz -C vendor/mac
+
+      - name: Tests du convertisseur
+        run: npm test
+
+      - name: Composants LaTeX à livrer
+        run: node scripts/preparer-cache.js
+
+      - name: Test de l'appli complète
+        run: npx electron test/interface.js sortie-test
+
+      - name: Construire les deux versions
+        run: npm run dist:win && npm run dist:mac
+
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "FicheTeX ${GITHUB_REF_NAME#v}" --notes-file docs/notes-version.md \
+            dist/installateur/FicheTeX-Installation-Windows.exe dist/FicheTeX-Mac-Intel.zip
