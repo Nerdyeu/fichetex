@@ -1,16 +1,20 @@
-Première version de FicheTeX : cours, fiches et exercices, du Markdown au PDF LaTeX.
+**Un seul fichier à télécharger, tout est dedans** : l'appli, LaTeX et les polices. Rien d'autre à installer, et pas besoin d'Internet pour l'usage courant.
 
-## Windows 10 / 11
+| Ton ordinateur | Fichier |
+|---|---|
+| Windows 10 / 11 | **FicheTeX-Installation-Windows.exe** |
+| Mac Intel, macOS 10.15 ou plus récent | **FicheTeX-Installation-Mac.pkg** |
 
-Télécharge et lance **FicheTeX-Installation-Windows.exe**. Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis « Exécuter quand même » : l'appli n'est pas signée.
+## Windows
 
-## Mac Intel (macOS 10.15 ou plus récent)
+Double-clique sur le fichier : FicheTeX s'installe et s'ouvre tout seul.
 
-> Cette version n'a pas encore été essayée sur un vrai Mac. Si tu l'essaies, dis dans les *Issues* si elle fonctionne.
+Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis « Exécuter quand même ».
 
-1. Télécharge **FicheTeX-Mac-Intel.zip** et décompresse-le sur le Mac.
-2. Glisse FicheTeX dans Applications.
-3. La première fois : clic droit sur l'appli > Ouvrir. Sur macOS 15 ou plus récent : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».
-4. En cas de refus, dans le Terminal : `xattr -cr /Applications/FicheTeX.app`
+## Mac
 
-LaTeX est inclus : pas besoin d'Internet pour l'usage courant.
+Fais un **clic droit** sur le fichier, puis **Ouvrir**, et clique sur Continuer jusqu'à la fin : FicheTeX s'installe dans Applications et s'ouvre tout seul.
+
+Sur macOS 15 ou plus récent : double-clique sur le fichier, ferme le message, puis va dans Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».
+
+Ces avertissements apparaissent une seule fois. Ils viennent du fait que l'appli n'a pas de signature payante.

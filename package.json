@@ -1,7 +1,7 @@
 {
   "name": "fichetex",
   "productName": "FicheTeX",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Cours, fiches et exercices : du Markdown au PDF LaTeX",
   "main": "src/main.js",
   "private": true,

@@ -6,7 +6,7 @@
   "win": { "icon": "assets/icone.ico", "signAndEditExecutable": false },
   "nsis": {
     "artifactName": "FicheTeX-Installation-Windows.exe",
-    "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true,
+    "oneClick": true, "perMachine": false, "runAfterFinish": true,
     "createDesktopShortcut": true, "createStartMenuShortcut": true,
     "installerLanguages": ["fr_FR"], "language": "1036", "installerIcon": "assets/icone.ico", "uninstallerIcon": "assets/icone.ico"
   }

@@ -6,8 +6,12 @@
 
 Télécharge la dernière version dans les **[Releases](https://github.com/Nerdyeu/fichetex/releases/latest)**.
 
-- **Windows 10 / 11** : lance `FicheTeX-Installation-Windows.exe`. Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis « Exécuter quand même » : l'appli n'est pas signée.
-- **Mac Intel, macOS 10.15 ou plus récent** : décompresse `FicheTeX-Mac-Intel.zip` sur le Mac, glisse l'appli dans Applications, puis clic droit > Ouvrir la première fois. *Cette version n'a pas encore été essayée sur un vrai Mac.*
+Un seul fichier à télécharger, tout est dedans, LaTeX compris :
+
+- **Windows 10 / 11** : double-clique sur `FicheTeX-Installation-Windows.exe`. Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis « Exécuter quand même ».
+- **Mac Intel, macOS 10.15 ou plus récent** : clic droit sur `FicheTeX-Installation-Mac.pkg` > Ouvrir, puis Continuer jusqu'à la fin. Sur macOS 15 ou plus récent, passe par Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».
+
+L'appli s'ouvre toute seule à la fin. Les avertissements viennent du fait qu'elle n'a pas de signature payante.
 
 ## Ce que ça fait
 

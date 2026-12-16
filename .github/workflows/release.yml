@@ -1,4 +1,5 @@
-# Une étiquette « v1.2.3 » poussée sur GitHub construit, teste et publie les versions Windows et Mac Intel.
+# Une étiquette « v1.2.3 » poussée sur GitHub construit, installe, teste et publie les versions Windows et Mac Intel.
+# Rien n'est publié si un test échoue sur l'un des deux systèmes.
 name: Release
 
 on:
@@ -6,15 +7,16 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: write
+  contents: read
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  release:
+  windows:
     runs-on: windows-latest
     timeout-minutes: 45
-    defaults:
-      run:
-        shell: bash
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -47,17 +49,80 @@ jobs:
         run: npm test
 
       - name: Composants LaTeX à livrer
-        run: node scripts/preparer-cache.js
+        run: bash scripts/ci/etape.sh node scripts/preparer-cache.js
 
-      - name: Test de l'appli complète
-        run: npx electron test/interface.js sortie-test
+      - name: Test de l'interface
+        run: bash scripts/ci/etape.sh npx electron test/interface.js sortie-test
 
-      - name: Construire les deux versions
+      - name: Construire
         run: npm run dist:win && npm run dist:mac
 
+      - name: Installer, puis essayer l'appli installée sans Internet
+        run: |
+          ./dist/installateur/FicheTeX-Installation-Windows.exe /S
+          for i in $(seq 90); do APP=$(find "$(cygpath "$LOCALAPPDATA")/Programs" -iname FicheTeX.exe 2>/dev/null | head -1); [ -n "$APP" ] && break; sleep 2; done
+          sleep 20 # fin de la copie
+          bash scripts/ci/etape.sh bash scripts/ci/essai-installee.sh "$APP"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            dist/installateur/FicheTeX-Installation-Windows.exe
+            dist/FicheTeX-Mac-Intel.zip
+          compression-level: 0
+
+  mac:
+    needs: windows
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v5
+        with:
+          name: windows
+          path: recu
+
+      - name: Construire l'installateur .pkg
+        run: |
+          mkdir racine && unzip -q recu/dist/FicheTeX-Mac-Intel.zip -d racine 2>/dev/null || unzip -q "$(find recu -name '*.zip')" -d racine
+          bash scripts/ci/etape.sh bash scripts/build-pkg.sh racine FicheTeX-Installation-Mac.pkg
+
+      - name: Test de l'interface sur Mac
+        run: |
+          npm ci
+          R=racine/FicheTeX.app/Contents/Resources
+          mkdir -p vendor/mac && cp "$R/tectonic" vendor/mac/ && cp -R "$R/cache-latex" vendor/cache
+          bash scripts/ci/etape.sh npx electron test/interface.js sortie-test
+
+      - name: Installer, puis essayer l'appli installée sans Internet
+        run: |
+          sudo installer -pkg FicheTeX-Installation-Mac.pkg -target /
+          sleep 5; pkill -x FicheTeX || true # ouverte automatiquement à la fin de l'installation
+          bash scripts/ci/etape.sh bash scripts/ci/essai-installee.sh /Applications/FicheTeX.app/Contents/MacOS/FicheTeX
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: FicheTeX-Installation-Mac.pkg
+          compression-level: 0
+
+  publier:
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          path: recu
       - name: Publier
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "FicheTeX ${GITHUB_REF_NAME#v}" --notes-file docs/notes-version.md \
-            dist/installateur/FicheTeX-Installation-Windows.exe dist/FicheTeX-Mac-Intel.zip
+            "$(find recu -name '*.exe')" "$(find recu -name '*.pkg')"
